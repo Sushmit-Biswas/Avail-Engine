@@ -1,0 +1,34 @@
+{
+  "name": "username-checker-backend",
+  "version": "1.0.0",
+  "description": "Scalable username availability checker with Bloom Filter, Trie, and Caching",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "node ../tests/performance.test.js",
+    "test:load": "node ../tests/load-test.js",
+    "test:all": "npm test && npm run test:load"
+  },
+  "keywords": [
+    "bloom-filter",
+    "trie",
+    "cache",
+    "system-design",
+    "scalability"
+  ],
+  "author": "Sushmit",
+  "license": "MIT",
+  "dependencies": {
+    "@xenova/transformers": "^2.16.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.5.1",
+    "pg": "^8.16.3",
+    "redis": "^5.9.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

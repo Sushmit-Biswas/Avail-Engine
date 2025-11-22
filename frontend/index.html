@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Username Availability Checker</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2L26 14L38 16L29 25L31 38L20 32L9 38L11 25L2 16L14 14L20 2Z' fill='%23FFC107' stroke='%23FF6F00' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='6' fill='%23FFD700' opacity='0.8'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <h1>
+          <svg
+            class="header-logo"
+            width="40"
+            height="40"
+            viewBox="0 0 40 40"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M20 2L26 14L38 16L29 25L31 38L20 32L9 38L11 25L2 16L14 14L20 2Z"
+              fill="url(#gradient)"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <circle cx="20" cy="20" r="6" fill="#FFD700" opacity="0.8" />
+            <defs>
+              <linearGradient
+                id="gradient"
+                x1="20"
+                y1="2"
+                x2="20"
+                y2="38"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#FFC107" />
+                <stop offset="1" stop-color="#FF6F00" />
+              </linearGradient>
+            </defs>
+          </svg>
+          Username Availability Checker
+        </h1>
+        <p class="subtitle">
+          High-Performance Username Availability Service • Cuckoo Filter • Trie
+          • Cache
+        </p>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Username Check Section -->
+        <section class="check-section">
+          <div class="input-group">
+            <input
+              type="text"
+              id="usernameInput"
+              placeholder="Enter username to check..."
+              maxlength="20"
+              autocomplete="off"
+            />
+            <button id="checkButton" class="btn btn-primary">
+              <span>Check Availability</span>
+            </button>
+          </div>
+
+          <div class="input-group update-group">
+            <input
+              type="text"
+              id="newUsernameInput"
+              placeholder="New username (for update)"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <button id="updateButton" class="btn btn-secondary">
+              Update Username
+            </button>
+          </div>
+
+          <div class="validation-info">
+            <medium>
+              <span class="material-symbols-outlined icon-small"
+                >check_circle</span
+              >
+              3-20 characters • a-z, 0-9, underscore • No spaces
+            </medium>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button id="registerButton" class="btn btn-success">
+              <span class="material-symbols-outlined">person_add</span>
+              Register Username
+            </button>
+            <button id="deleteButton" class="btn btn-danger">
+              <span class="material-symbols-outlined">delete</span>
+              Delete Username
+            </button>
+          </div>
+
+          <!-- Result Display -->
+          <div id="resultContainer" class="result-container hidden">
+            <div id="resultCard" class="result-card">
+              <!-- Result will be inserted here -->
+            </div>
+          </div>
+
+          <!-- Suggestions Display -->
+          <div id="suggestionsContainer" class="suggestions-container hidden">
+            <h3>
+              <span class="material-symbols-outlined">lightbulb</span> Available
+              Alternatives
+            </h3>
+            <div id="suggestionsList" class="suggestions-list">
+              <!-- Suggestions will be inserted here -->
+            </div>
+          </div>
+
+          <!-- Autocomplete Suggestions -->
+          <div id="autocompleteContainer" class="autocomplete-container hidden">
+            <div class="autocomplete-header">
+              <span
+                ><span class="material-symbols-outlined">search</span> Similar
+                usernames (from Trie)</span
+              >
+            </div>
+            <div id="autocompleteList" class="autocomplete-list">
+              <!-- Autocomplete results will be inserted here -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Performance Metrics -->
+        <section class="metrics-section">
+          <h2>
+            <span class="material-symbols-outlined">analytics</span> Real-Time
+            Performance Metrics
+          </h2>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-icon">
+                <span class="material-symbols-outlined">bolt</span>
+              </div>
+              <div class="metric-content">
+                <div class="metric-label">
+                  <span
+                    class="tooltip"
+                    data-tooltip="Time from request to response including all layers"
+                    >Response Time</span
+                  >
+                </div>
+                <div class="metric-value" id="responseTime">-</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon">
+                <span class="material-symbols-outlined">memory</span>
+              </div>
+              <div class="metric-content">
+                <div class="metric-label">
+                  <span
+                    class="tooltip"
+                    data-tooltip="Percentage of queries served from cache without hitting database"
+                    >Cache Hit Rate</span
+                  >
+                </div>
+                <div class="metric-value" id="cacheHitRate">-</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon">
+                <span class="material-symbols-outlined">filter_alt</span>
+              </div>
+              <div class="metric-content">
+                <div class="metric-label">
+                  <span
+                    class="tooltip"
+                    data-tooltip="Queries eliminated by Cuckoo Filter before database check"
+                    >Cuckoo Filter</span
+                  >
+                </div>
+                <div class="metric-value" id="cuckooFilterEff">-</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon">
+                <span class="material-symbols-outlined">database</span>
+              </div>
+              <div class="metric-content">
+                <div class="metric-label">
+                  <span
+                    class="tooltip"
+                    data-tooltip="Database queries saved by cache and Cuckoo Filter"
+                    >DB Query Saved</span
+                  >
+                </div>
+                <div class="metric-value" id="dbReduction">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Check Path Visualization -->
+          <div id="checkPathViz" class="check-path-viz hidden">
+            <h3>
+              <span class="material-symbols-outlined">sync</span> Check Path
+              Visualization
+            </h3>
+            <div class="path-steps">
+              <div class="path-step" id="step-cache">
+                <div class="step-icon">
+                  <span class="material-symbols-outlined">memory</span>
+                </div>
+                <div class="step-label">Cache</div>
+                <div class="step-status">-</div>
+              </div>
+              <div class="path-arrow">→</div>
+              <div class="path-step" id="step-cuckoo">
+                <div class="step-icon">
+                  <span class="material-symbols-outlined">filter_alt</span>
+                </div>
+                <div class="step-label">Cuckoo Filter</div>
+                <div class="step-status">-</div>
+              </div>
+              <div class="path-arrow">→</div>
+              <div class="path-step" id="step-db">
+                <div class="step-icon">
+                  <span class="material-symbols-outlined">database</span>
+                </div>
+                <div class="step-label">Database</div>
+                <div class="step-status">-</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Architecture Info -->
+        <section class="info-section">
+          <h2>
+            <span class="material-symbols-outlined">hub</span> System
+            Architecture
+          </h2>
+          <div class="architecture-grid">
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">filter_alt</span> Cuckoo
+                Filter
+              </h3>
+              <p>
+                Probabilistic data structure for ultra-fast membership checks.
+                Returns "definitely no" or "probably yes" with minimal false
+                positives. Supports deletions unlike Bloom filters.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Constant time for k hash operations"
+                    >O(k) time complexity</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Probability of incorrectly saying username exists"
+                    >~1% false positive rate</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Accuracy in determining availability"
+                    >99% accuracy</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">info</span> Why Cuckoo
+                Over Bloom?
+              </h3>
+              <p>
+                Bloom Filters (1970) pioneered probabilistic membership testing
+                but can't support deletions. Cuckoo Filters (2014) solve this
+                with deletion support, better space efficiency at low error
+                rates, and similar performance.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Bloom filters can't delete because hashing is lossy"
+                    >✓ Deletion support</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Better than Bloom at < 3% false positive rate"
+                    >✓ Space efficient</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Prevents infinite growth unlike Bloom filters"
+                    >✓ Bounded capacity</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">account_tree</span> Trie
+                (Prefix Tree)
+              </h3>
+              <p>
+                Tree data structure for efficient string storage and retrieval.
+                Each node represents a character, enabling fast prefix-based
+                searches and autocomplete.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="m is the length of the string"
+                    >O(m) insert/search</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Instant suggestions as you type"
+                    >Real-time autocomplete</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Generates similar available usernames"
+                    >Smart alternatives</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">cloud_sync</span> Redis
+                Cache
+              </h3>
+              <p>
+                Distributed in-memory cache shared across all backend instances.
+                Stores recent query results to avoid database hits. Persistent
+                across restarts.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Constant time for get/set operations"
+                    >O(1) operations</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Multiple servers share the same cache"
+                    >Multi-server sharing</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Time To Live - auto-expires old data"
+                    >TTL-based expiration</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">memory</span> LRU Cache
+              </h3>
+              <p>
+                Least Recently Used in-memory cache. Evicts oldest unused items
+                when full. Serves as a fallback when Redis is unavailable.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Hash map + doubly linked list"
+                    >O(1) get/put operations</span
+                  >
+                </li>
+                <li>
+                  <span class="tooltip" data-tooltip="Maximum cached usernames"
+                    >1000 item capacity</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Removes least recently used items"
+                    >Automatic eviction</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">shield</span>
+                AI Profanity Detection
+              </h3>
+              <p>
+                3-layer content moderation using wordlist, pattern matching, and
+                AI-powered toxicity detection (Detoxify). Prevents inappropriate
+                usernames while minimizing false positives.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Instant blocking of common profanity"
+                    >Layer 1: Wordlist (32 words)</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Catches leet-speak like sh1t, f_u_c_k"
+                    >Layer 2: Pattern Matching</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="ML model detects toxic content with 70%+ confidence"
+                    >Layer 3: AI (Xenova/toxic-bert)</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">database</span>
+                PostgreSQL Database
+              </h3>
+              <p>
+                Source of truth for all usernames. ACID-compliant relational
+                database with soft deletes, audit logging, and indexed queries.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Average time to execute a database query"
+                    >5-20ms query latency</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Data split across multiple databases"
+                    >Sharded architecture</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Atomicity, Consistency, Isolation, Durability"
+                    >ACID compliance</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <h3>
+                <span class="material-symbols-outlined">security</span>
+                Distributed Locking
+              </h3>
+              <p>
+                Redis-based locks prevent race conditions during updates.
+                Ensures only one operation modifies a username at a time across
+                all servers.
+              </p>
+              <ul>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Redis SET NX (set if not exists)"
+                    >Atomic lock acquisition</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Locks auto-expire to prevent deadlocks"
+                    >5-second timeout</span
+                  >
+                </li>
+                <li>
+                  <span
+                    class="tooltip"
+                    data-tooltip="Alphabetical ordering prevents deadlocks"
+                    >Deterministic ordering</span
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- System Stats -->
+        <section class="stats-section">
+          <div class="stats-header">
+            <h2>
+              <span class="material-symbols-outlined">monitoring</span> System
+              Statistics
+            </h2>
+            <button id="refreshStatsBtn" class="btn btn-secondary">
+              <span class="material-symbols-outlined">refresh</span> Refresh
+            </button>
+          </div>
+          <div id="systemStats" class="system-stats">
+            <p class="loading">Loading statistics...</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>
+          Built with
+          <span class="material-symbols-outlined icon-small icon-error"
+            >favorite</span
+          >
+          by Sushmit Biswas
+        </p>
+        <p class="tech-stack">
+          Node.js • Express • Vanilla JS • Custom Data Structures
+        </p>
+      </footer>
+    </div>
+
+    <script src="app.js?v=1.2.0"></script>
+  </body>
+</html>
