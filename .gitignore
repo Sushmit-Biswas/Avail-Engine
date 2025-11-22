@@ -41,3 +41,6 @@ dump.rdb
 appendonly.aof
 *.rdb
 *.aof
+ 
+# Lock files (intentionally ignored; reproducibility handled via package.json)
+**/package-lock.json

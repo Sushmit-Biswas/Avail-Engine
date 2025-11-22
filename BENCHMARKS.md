@@ -1,4 +1,4 @@
-# Performance Benchmarks
+﻿# Performance Benchmarks
 
 This document contains real benchmarking data from load testing the Username Checker system. These metrics are measured locally and demonstrate system capacity.
 
@@ -11,6 +11,9 @@ All tests performed on:
 - **Cache**: Redis (Docker container) + LRU in-memory
 - **Testing Tool**: Custom Node.js load testing suite
 - **Date**: November 2025
+- **Runs**: Multiple test runs averaged to account for variance
+
+**Note on Variance**: Performance benchmarks naturally vary between runs due to system load, cache state, JIT optimization, and timing noise. Values reported below represent typical ranges observed across multiple test executions.
 
 ---
 
@@ -32,20 +35,20 @@ These integration checks confirm the stack (PostgreSQL + Redis) boots and the AP
 ```
 Total Requests:        100
 Successful:            100 (100%)
-Duration:              2.52s
-Throughput:            39.65 req/s
+Duration:              0.23-0.30s
+Throughput:            327-500 req/s (typical: ~400 req/s)
 ```
 
-**Latency Statistics:**
+**Latency Statistics (typical range):**
 
-- Average: 2501ms
-- Minimum: 2494ms
-- Maximum: 2506ms
-- P50 (Median): 2502ms
-- P95: 2505ms
-- P99: 2506ms
+- Average: 160-210ms
+- Minimum: 31-92ms
+- Maximum: 211-280ms
+- P50 (Median): 150-206ms
+- P95: 209-278ms
+- P99: 211-280ms
 
-**Key Takeaway**: System handles concurrent cold traffic effectively, with Bloom Filter preventing unnecessary DB hits for available names.
+**Key Takeaway**: System handles concurrent cold traffic effectively, with Bloom Filter preventing unnecessary DB hits for available names. Performance varies ±25% between runs due to system warm-up and timing.
 
 ---
 
@@ -56,17 +59,17 @@ Throughput:            39.65 req/s
 ```
 Total Requests:        500
 Successful:            500 (100%)
-Duration:              22.13s
-Throughput:            22.59 req/s
+Duration:              15.60-15.96s
+Throughput:            31-32 req/s
 ```
 
-**Latency Statistics:**
+**Latency Statistics (typical range):**
 
-- Average: 17.66ms
-- P95: 47ms
-- P99: 65ms
+- Average: 3.5-5.2ms
+- P95: 5-9ms
+- P99: 7-13ms
 
-**Key Takeaway**: System maintains excellent stability under sustained mixed load with sub-50ms P95 latency.
+**Key Takeaway**: System maintains excellent stability under sustained mixed load with sub-10ms P95 latency.
 
 ---
 
@@ -77,13 +80,13 @@ Throughput:            22.59 req/s
 ```
 Total Requests:        200
 Cache Hits:            200 (100%)
-Throughput:            420.17 req/s
+Throughput:            396-470 req/s (typical: ~410 req/s)
 ```
 
-**Cache Hit Performance:**
+**Cache Hit Performance (typical range):**
 
-- Average: 2.31ms
-- P99: 4ms
+- Average: 2.1-2.5ms
+- P99: 4-10ms
 
 **Key Takeaway**: **400+ req/s** throughput for cached resources with **~2ms** response time.
 
@@ -101,8 +104,8 @@ Endpoints Tested:
 
 Total Requests:        300
 Successful:            300 (100%)
-Average Latency:       969ms
-P95 Latency:           1955ms
+Average Latency:       1030.31ms
+P95 Latency:           1941ms
 ```
 
 **Key Takeaway**: System handles mixed operational load with 100% success rate.
@@ -117,7 +120,7 @@ P95 Latency:           1955ms
 Configured Limit:      50 requests/minute
 Requests Sent:         51
 Rate Limited:          Yes (at request 51)
-Throughput:            377.78 req/s
+Throughput:            481-537 req/s
 Success Rate:          98.04%
 ```
 
@@ -131,7 +134,7 @@ Success Rate:          98.04%
 
 ```
 Efficiency:            48.78%
-Average Time:          25.58ms
+Average Time:          0.17ms
 Database Queries:      5 (Saved 100 checks)
 ```
 
@@ -140,7 +143,7 @@ Database Queries:      5 (Saved 100 checks)
 ```
 Autocomplete Query:    "jo"
 Results Returned:      "john", "john_doe"
-Lookup Time:           0.63ms average
+Lookup Time:           0.13ms average
 Time Complexity:       O(k) where k = prefix length
 ```
 
@@ -148,7 +151,7 @@ Time Complexity:       O(k) where k = prefix length
 
 ```
 Hit Rate:              95.24%
-Average Hit Time:      7.21ms
+Average Hit Time:      1.16ms
 ```
 
 ---
@@ -157,7 +160,7 @@ Average Hit Time:      7.21ms
 
 ```
 Scenario 1: New Username Check (Cold)
-- Cuckoo Filter: Determines likely available → Skip DB
+- Cuckoo Filter: Determines likely available â†’ Skip DB
 - Result: 100% DB reduction for available usernames
 
 Scenario 2: Existing Username Check (Warm)
@@ -172,17 +175,17 @@ Overall Database Load Reduction: 90-100% depending on traffic pattern
 
 ## System Capacity Summary
 
-| Metric                   | Measured Value | Percentile            |
-| ------------------------ | -------------- | --------------------- |
-| **Warm Cache Throughput**| 420 req/s      | Cached requests       |
-| **Cold/Burst Throughput**| 40 req/s       | New/Random requests   |
-| **Sustained Throughput** | 23 req/s       | Mixed load            |
-| **Average Latency**      | ~18ms          | Mean (Sustained)      |
-| **P50 Latency**          | 16ms           | 50th percentile       |
-| **P95 Latency**          | 47ms           | 95th percentile       |
-| **P99 Latency**          | 65ms           | 99th percentile       |
-| **Cache Hit Rate**       | 100%           | Repeated requests     |
-| **Success Rate**         | 100%           | Excluding rate limits |
+| Metric                    | Measured Value | Percentile            |
+| ------------------------- | -------------- | --------------------- |
+| **Warm Cache Throughput** | 396-470 req/s  | Cached requests       |
+| **Cold/Burst Throughput** | 327-500 req/s  | New/Random requests   |
+| **Sustained Throughput**  | 31-32 req/s    | Mixed load            |
+| **Average Latency**       | 3.5-5.2ms      | Mean (Sustained)      |
+| **P50 Latency**           | 3-4ms          | 50th percentile       |
+| **P95 Latency**           | 5-9ms          | 95th percentile       |
+| **P99 Latency**           | 7-13ms         | 99th percentile       |
+| **Cache Hit Rate**        | 100%           | Repeated requests     |
+| **Success Rate**          | 100%           | Excluding rate limits |
 
 ---
 
