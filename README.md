@@ -1,8 +1,8 @@
 <div align="center">
 
-# Username Availability Checker
+# Avail Engine
 
-### A production-grade username availability API demonstrating advanced data structures, caching strategies, and system design patterns
+### High-performance username availability engine leveraging advanced data structures (Cuckoo Filter, Trie), multi-layer caching, and scalable system design patterns
 
 [![Node.js](https://img.shields.io/badge/Node.js-18.x-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)

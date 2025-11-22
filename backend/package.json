@@ -1,7 +1,7 @@
 {
-  "name": "username-checker-backend",
+  "name": "avail-engine-backend",
   "version": "1.0.0",
-  "description": "Scalable username availability checker with Bloom Filter, Trie, and Caching",
+  "description": "Avail Engine: High-performance username availability service with Cuckoo Filter, Trie autocomplete, multi-layer caching (LRU + Redis) and PostgreSQL persistence",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

@@ -1,5 +1,5 @@
 /**
- * Styles for Username Availability Checker
+ * Styles for Avail Engine (Username Availability)
  */
 
 :root {
@@ -60,6 +60,11 @@ body {
   justify-content: center;
   gap: 15px;
 }
+
+
+/* removed banner/image styles — header uses inline SVG now */
+
+/* no overlay — not using header background images */
 
 .header-logo {
   vertical-align: middle;
@@ -784,8 +789,27 @@ input[type="text"]:focus {
     font-size: 1.8rem;
   }
 
+  /* Make check & update buttons narrower and centered */
+  .input-group button {
+    width: auto;
+    align-self: center;
+    padding: 12px 24px;
+  }
+
+  /* ensure stacked inputs fill width and buttons stay centered */
   .input-group {
+    align-items: stretch;
     flex-direction: column;
+  }
+
+  .input-group input[type="text"] {
+    width: 100%;
+  }
+
+  .header {
+    padding: 40px 12px;
+    min-height: 160px;
+    background-position: center top;
   }
 
   .metrics-grid,

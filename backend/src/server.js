@@ -37,7 +37,7 @@ app.use((req, res, next) => {
 });
 
 // Initialize Username Service
-console.log("Initializing Username Availability Checker...\n");
+console.log("Initializing Avail Engine (Username Availability Service)...\n");
 const usernameService = new UsernameService();
 initService(usernameService);
 
@@ -48,7 +48,7 @@ app.use("/api", usernameRoutes); // For stats, metrics, health
 // Root endpoint
 app.get("/", (req, res) => {
   res.json({
-    message: "Username Availability Checker API",
+    message: "Avail Engine API",
     version: "1.0.0",
     description:
       "Scalable username checker using Cuckoo Filter (with deletions), Trie, and multi-layer caches (LRU + Redis)",

@@ -2,7 +2,7 @@ services:
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
-    container_name: username-checker-postgres
+    container_name: avail-engine-postgres
     ports:
       - "5432:5432"
     environment:
@@ -24,7 +24,7 @@ services:
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: username-checker-redis
+    container_name: avail-engine-redis
     ports:
       - "6379:6379"
     command: redis-server --requirepass R3d1s_Str0ng_P@ssw0rd_2025!SecureCache --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
@@ -49,7 +49,7 @@ services:
   # Backend API
   api:
     build: .
-    container_name: username-checker-api
+    container_name: avail-engine-api
     ports:
       - "3000:3000"
     environment:
@@ -102,7 +102,7 @@ services:
   # Frontend (Nginx)
   frontend:
     image: nginx:alpine
-    container_name: username-checker-frontend
+    container_name: avail-engine-frontend
     ports:
       - "8080:80"
     volumes:

@@ -1,7 +1,7 @@
 /**
- * Frontend Application - Username Checker
+ * Frontend Application - Avail Engine UI
  *
- * Interactive UI for the username availability checker
+ * Interactive UI for the Avail Engine username availability service
  */
 
 // Auto-detect API URL based on environment
